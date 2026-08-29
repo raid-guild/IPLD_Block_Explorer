@@ -1,6 +1,8 @@
 import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import StateCids from "./stateCids";
 import TransactionCids from "./transactionCids";
+@Index(['block_hash'])
+@Index(['parent_hash'])
 import UncleCids from "./uncleCids";
 
 @Index("header_cids_block_number_block_hash_key", ["blockHash", "blockNumber"], { unique: true })
@@ -12,6 +14,9 @@ export default class HeaderCids {
 
   @Column("bigint", { name: "block_number", unique: true })
   blockNumber: string;
+  @Column({ type: 'bytea', nullable: true })
+  parent_hash?: Buffer;
+
 
   @Column("varying character", { name: "block_hash", unique: true, length: 66 })
   blockHash: string;

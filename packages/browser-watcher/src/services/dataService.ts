@@ -1,5 +1,6 @@
 import { getConnection } from "typeorm";
 import { MutexInterface } from "async-mutex";
+import { UncleCid } from '../models/eth/uncleCids';
 import HeaderCids from "../models/eth/headerCids";
 import TransactionCids from "../models/eth/transactionCids";
 import TransactionCidsRepository from "../repositories/eth/transactionCidsRepository";
@@ -14,6 +15,23 @@ export default class DataService {
     relatedNode: {
       cid;
       txId;
+
+  async getBlockDetails(hash: Buffer) {
+    const header = await this.headerRepo.getByBlockHash(hash);
+    if (!header) return null;
+
+    const [forkedBlocks, uncles] = await Promise.all([
+      this.headerRepo.getForkedBlocks(header.block_number),
+      this.headerRepo.getUnclesForBlock(hash),
+    ]);
+
+    return {
+      header,
+      isCanonical: forkedBlocks.length === 1 || forkedBlocks[0]?.cid.equals(header.cid),
+      forkedBlocks: forkedBlocks.filter(b => !b.cid.equals(header.cid)),
+      uncles,
+    };
+  }
       mhKey;
       contract;
       contractHash;
