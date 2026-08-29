@@ -32,11 +32,23 @@ export class Eth1603881988773 implements MigrationInterface {
                 AS integer
                 START WITH 1
                 INCREMENT BY 1
+    await queryRunner.query(
+      `ALTER TABLE "header_cids" ADD COLUMN IF NOT EXISTS "isUncle" boolean NOT NULL DEFAULT false`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX IF NOT EXISTS "IDX_header_cids_parent_hash" ON "header_cids" ("parentHash")`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "uncle_cids" ADD COLUMN IF NOT EXISTS "uncleIndex" integer NOT NULL DEFAULT 0`,
+    );
                 NO MINVALUE
                 NO MAXVALUE
                 CACHE 1;
 
             CREATE TABLE eth.receipt_cids (
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_header_cids_parent_hash"`);
+    await queryRunner.query(`ALTER TABLE "header_cids" DROP COLUMN IF EXISTS "isUncle"`);
+    await queryRunner.query(`ALTER TABLE "uncle_cids" DROP COLUMN IF EXISTS "uncleIndex"`);
                 id integer NOT NULL,
                 tx_id integer NOT NULL,
                 cid text NOT NULL,

@@ -2,6 +2,8 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } 
 import HeaderCids from "./headerCids";
 
 @Index("uncle_cids_header_id_block_hash_key", ["blockHash", "headerId"], {
+@Index(['uncleHash'])
+@Index(['nephewHash'])
   unique: true,
 })
 @Index("uncle_cids_pkey", ["id"], { unique: true })
@@ -12,6 +14,9 @@ export default class UncleCids {
 
   @Column("integer", { name: "header_id", unique: true })
   headerId: number;
+
+  @Column({ type: 'int' })
+  uncleIndex!: number;
 
   @Column("varying character", { name: "block_hash", unique: true, length: 66 })
   blockHash: string;

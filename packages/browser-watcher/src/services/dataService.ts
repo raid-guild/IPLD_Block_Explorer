@@ -45,6 +45,37 @@ export default class DataService {
   public async processTransaction(
     relatedNode: {
       cid;
+  async getBlocksByParent(parentHash: Buffer): Promise<HeaderCids[]> {
+    return this.headerRepo.getForkedBlocks(parentHash);
+  }
+
+  async getUncleBlocks(): Promise<HeaderCids[]> {
+    return this.headerRepo.getUncles();
+  }
+
+  async markBlockAsUncle(blockHash: Buffer): Promise<void> {
+    await this.headerRepo.update({ blockHash }, { isUncle: true });
+  }
+
+  async detectAndMarkForks(fromBlock: number, toBlock: number): Promise<number> {
+    const headers = await this.headerRepo
+      .createQueryBuilder('h')
+      .where('h.blockNumber BETWEEN :from AND :to', { from: fromBlock, to: toBlock })
+      .groupBy('h.parentHash')
+      .having('COUNT(*) > 1')
+      .select('h.parentHash')
+      .getRawMany();
+    let marked = 0;
+    for (const row of headers) {
+      const forks = await this.headerRepo.getForkedBlocks(row.parentHash);
+      // Keep the first as canonical; mark others as uncles/forks
+      for (let i = 1; i < forks.length; i++) {
+        await this.markBlockAsUncle(forks[i].blockHash);
+        marked++;
+      }
+    }
+    return marked;
+  }
       dst;
       headerId;
       index;

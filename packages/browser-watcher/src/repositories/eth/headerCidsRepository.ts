@@ -8,6 +8,20 @@ export default class HeaderCidsRepository extends Repository<HeaderCids> {
 		td,
 		blockHash,
 		blockNumber,
+  async getByBlockHashes(blockHashes: Buffer[]): Promise<HeaderCids[]> {
+    if (blockHashes.length === 0) return [];
+    return this.createQueryBuilder('h')
+      .where('h.blockHash IN (:...hashes)', { hashes: blockHashes })
+      .getMany();
+  }
+
+  async getForkedBlocks(parentHash: Buffer): Promise<HeaderCids[]> {
+    return this.find({ where: { parentHash }, order: { blockNumber: 'DESC' } });
+  }
+
+  async getUncles(): Promise<HeaderCids[]> {
+    return this.find({ where: { isUncle: true } });
+  }
 		bloom,
 		cid,
 		mhKey,
