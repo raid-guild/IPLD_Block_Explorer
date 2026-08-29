@@ -1,6 +1,8 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import HeaderCids from "./headerCids";
 
+@Index(['block_hash'])
+@Index(['uncle_hash'])
 @Index("uncle_cids_header_id_block_hash_key", ["blockHash", "headerId"], {
   unique: true,
 })
@@ -9,6 +11,9 @@ import HeaderCids from "./headerCids";
 export default class UncleCids {
   @PrimaryGeneratedColumn({ type: "integer", name: "id" })
   id: number;
+  @Column({ type: 'bytea' })
+  uncle_hash!: Buffer;
+
 
   @Column("integer", { name: "header_id", unique: true })
   headerId: number;
